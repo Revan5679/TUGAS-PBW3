@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SITTA — Sistem Informasi Tiras dan Transaksi Bahan Ajar UT</title>
+
+  <!-- Tailwind CSS CDN (development use only) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- SweetAlert2 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Toastify.js -->
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"DM Serif Display"', 'Georgia', 'serif'],
+            body: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            navy: {
+              50: '#f0f4f8',
+              100: '#d9e2ec',
+              200: '#bcccdc',
+              300: '#9fb3c8',
+              400: '#829ab1',
+              500: '#627d98',
+              600: '#486581',
+              700: '#334e68',
+              800: '#243b53',
+              900: '#102a43'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: #f0f4f8;
+      color: #102a43;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Subtle background texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(16, 185, 129, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 90%, rgba(51, 78, 104, 0.06) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== NAVIGATION ===== */
+    .nav-brand {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: 1.375rem;
+      letter-spacing: -0.01em;
+      color: #102a43;
+      line-height: 1;
+    }
+
+    .nav-subtitle {
+      font-size: 0.625rem;
+      font-weight: 600;
+      color: #627d98;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .nav-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 1rem;
+      font-weight: 600;
+      font-size: 0.8125rem;
+      color: #627d98;
+      background: transparent;
+      border: none;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: #102a43;
+      background: rgba(51, 78, 104, 0.06);
+    }
+
+    .nav-tab.active {
+      color: #ffffff;
+      background: #102a43;
+      box-shadow: 0 1px 3px rgba(16, 42, 67, 0.2);
+    }
+
+    /* ===== STAT BADGES ===== */
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 9999px;
+    }
+
+    .stat-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    /* ===== SECTION HEADERS ===== */
+    .section-title {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: 1.5rem;
+      color: #102a43;
+      line-height: 1.2;
+    }
+
+    .section-subtitle {
+      font-size: 0.8125rem;
+      color: #627d98;
+      margin-top: 0.25rem;
+    }
+
+    /* ===== FILTER CONTROLS ===== */
+    .filter-label {
+      display: block;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #486581;
+      margin-bottom: 0.375rem;
+    }
+
+    .filter-select {
+      display: block;
+      width: 100%;
+      padding: 0.5rem 2rem 0.5rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #102a43;
+      background-color: #ffffff;
+      border: 1.5px solid #d9e2ec;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23627d98'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.5rem center;
+      background-size: 1rem;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: #334e68;
+      box-shadow: 0 0 0 3px rgba(51, 78, 104, 0.12);
+    }
+
+    .filter-select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .clear-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.5rem 0.875rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #b45309;
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .clear-btn:hover {
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+
+    /* ===== DATA TABLE ===== */
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 0.75rem;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(16, 42, 67, 0.04), 0 4px 12px rgba(16, 42, 67, 0.03);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+    }
+
+    .data-table thead {
+      background: #102a43;
+    }
+
+    .data-table th {
+      padding: 0.75rem 0.875rem;
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #d9e2ec;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 0.625rem 0.875rem;
+      border-bottom: 1px solid #f0f4f8;
+      vertical-align: middle;
+      color: #334e68;
+    }
+
+    .data-table tbody tr {
+      transition: background-color 0.15s;
+    }
+
+    .data-table tbody tr:hover {
+      background-color: #f7fafc;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .row-warning {
+      background-color: #fffbeb !important;
+    }
+
+    .row-warning:hover {
+      background-color: #fef3c7 !important;
+    }
+
+    .row-danger {
+      background-color: #fef2f2 !important;
+    }
+
+    .row-danger:hover {
+      background-color: #fee2e2 !important;
+    }
+
+    /* ===== BADGES ===== */
+    .category-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.1875rem 0.5rem;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      border-radius: 0.25rem;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+
+    .cat-wajib {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .cat-pilihan {
+      background: #ede9fe;
+      color: #6d28d9;
+    }
+
+    .cat-praktikum {
+      background: #d1fae5;
+      color: #047857;
+    }
+
+    .cat-problem {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.1875rem 0.5rem;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      border-radius: 0.25rem;
+    }
+
+    .status-success {
+      background: #d1fae5;
+      color: #047857;
+    }
+
+    .status-warning {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .status-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* ===== DELETE BUTTON ===== */
+    .delete-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      color: #9fb3c8;
+      background: transparent;
+      border: none;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .delete-btn:hover {
+      color: #dc2626;
+      background: #fee2e2;
+    }
+
+    /* ===== FLOATING TOOLTIP ===== */
+    .floating-tooltip {
+      position: absolute;
+      z-index: 1000;
+      max-width: 300px;
+      background: #102a43;
+      border-radius: 0.625rem;
+      box-shadow: 0 12px 32px rgba(16, 42, 67, 0.3);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .tooltip-header {
+      padding: 0.625rem 0.875rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tooltip-body {
+      padding: 0.625rem 0.875rem;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: #d9e2ec;
+    }
+
+    .tooltip-body em {
+      color: #34d399;
+      font-style: italic;
+    }
+
+    .tooltip-body strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .tooltip-body u {
+      color: #fbbf24;
+      text-decoration: underline;
+    }
+
+    .tooltip-body i {
+      color: #f87171;
+      font-style: italic;
+    }
+
+    .tooltip-footer {
+      padding: 0.5rem 0.875rem;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: #829ab1;
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    /* ===== SEARCH INPUT ===== */
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      max-width: 360px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1.125rem;
+      height: 1.125rem;
+      color: #829ab1;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.5rem 2.25rem 0.5rem 2.5rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #102a43;
+      background: #ffffff;
+      border: 1.5px solid #d9e2ec;
+      border-radius: 0.5rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #334e68;
+      box-shadow: 0 0 0 3px rgba(51, 78, 104, 0.12);
+    }
+
+    .search-input::placeholder {
+      color: #9fb3c8;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 0.375rem;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 0.25rem;
+      color: #9fb3c8;
+      background: transparent;
+      border: none;
+      border-radius: 0.25rem;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+
+    .search-clear-btn:hover {
+      color: #dc2626;
+    }
+
+    /* ===== ADD DO BUTTON ===== */
+    .add-do-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 1rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: #047857;
+      border: none;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: background 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+
+    .add-do-btn:hover {
+      background: #065f46;
+      box-shadow: 0 2px 8px rgba(4, 120, 87, 0.25);
+    }
+
+    /* ===== TRACKING CARDS ===== */
+    .tracking-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .tracking-card {
+      background: #ffffff;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(16, 42, 67, 0.04);
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+
+    .tracking-card:hover {
+      box-shadow: 0 4px 16px rgba(16, 42, 67, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .tracking-card.card-in-transit {
+      border-top: 3px solid #3b82f6;
+    }
+
+    .tracking-card.card-shipped {
+      border-top: 3px solid #f59e0b;
+    }
+
+    .tracking-card.card-delivered {
+      border-top: 3px solid #10b981;
+    }
+
+    .card-header {
+      padding: 0.875rem 1rem;
+      background: #102a43;
+    }
+
+    .do-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #34d399;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.1875rem 0.625rem;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      border-radius: 9999px;
+    }
+
+    .pill-transit {
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+    }
+
+    .pill-shipped {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+    }
+
+    .pill-delivered {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+    }
+
+    .card-body {
+      padding: 0.875rem 1rem;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.375rem 0;
+      border-bottom: 1px dashed #f0f4f8;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #829ab1;
+    }
+
+    .info-value {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #102a43;
+      text-align: right;
+    }
+
+    .card-footer {
+      padding: 0.75rem 1rem;
+      background: #f7fafc;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      margin-bottom: 0.625rem;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 1rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 3px;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      background: #d9e2ec;
+      border-radius: 1px;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 0.625rem;
+      padding-left: 0.75rem;
+    }
+
+    .timeline-item:last-child {
+      padding-bottom: 0;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -0.25rem;
+      top: 4px;
+      width: 8px;
+      height: 8px;
+      background: #334e68;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px #d9e2ec;
+    }
+
+    .timeline-content {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .timeline-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.625rem;
+      color: #829ab1;
+    }
+
+    .timeline-desc {
+      font-size: 0.75rem;
+      color: #334e68;
+      font-weight: 500;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(16, 42, 67, 0.6);
+      backdrop-filter: blur(4px);
+      padding: 1rem;
+    }
+
+    .modal-content {
+      width: 100%;
+      max-width: 28rem;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 0.75rem;
+      box-shadow: 0 20px 60px rgba(16, 42, 67, 0.3);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .modal-body {
+      padding: 1.25rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.625rem;
+      padding: 1rem 1.25rem;
+      border-top: 1px solid #e2e8f0;
+      background: #f7fafc;
+      border-radius: 0 0 0.75rem 0.75rem;
+    }
+
+    /* ===== FORM ELEMENTS ===== */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #334e68;
+      margin-bottom: 0.375rem;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      color: #102a43;
+      background: #ffffff;
+      border: 1.5px solid #d9e2ec;
+      border-radius: 0.5rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #334e68;
+      box-shadow: 0 0 0 3px rgba(51, 78, 104, 0.12);
+    }
+
+    .form-input.input-error {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .form-input:disabled {
+      background: #f7fafc;
+      color: #627d98;
+    }
+
+    .form-error {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #dc2626;
+      margin-top: 0.25rem;
+    }
+
+    .total-display {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .cancel-btn {
+      padding: 0.5rem 1rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #486581;
+      background: #ffffff;
+      border: 1.5px solid #d9e2ec;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .cancel-btn:hover {
+      background: #f7fafc;
+      border-color: #829ab1;
+    }
+
+    .submit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 1rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: #047857;
+      border: none;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .submit-btn:hover {
+      background: #065f46;
+    }
+
+    /* ===== LOADING & ERROR STATES ===== */
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 50vh;
+      gap: 1rem;
+    }
+
+    .loading-spinner {
+      width: 2.5rem;
+      height: 2.5rem;
+      border: 3px solid #d9e2ec;
+      border-top-color: #334e68;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 50vh;
+      gap: 0.75rem;
+      text-align: center;
+    }
+
+    .retry-btn {
+      padding: 0.5rem 1.25rem;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: #dc2626;
+      border: none;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .retry-btn:hover {
+      background: #b91c1c;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      background: #ffffff;
+      border-radius: 0.75rem;
+      border: 2px dashed #d9e2ec;
+    }
+
+    /* ===== TRANSITIONS ===== */
+    .tooltip-fade-enter-active,
+    .tooltip-fade-leave-active {
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+
+    .tooltip-fade-enter,
+    .tooltip-fade-leave-to {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+
+    .modal-fade-enter-active,
+    .modal-fade-leave-active {
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-fade-enter,
+    .modal-fade-leave-to {
+      opacity: 0;
+    }
+
+    /* ===== SWEETALERT2 CUSTOM ===== */
+    .sitta-swal-popup {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+      border-radius: 0.75rem !important;
+    }
+
+    .swal2-title {
+      font-family: 'DM Serif Display', Georgia, serif !important;
+      color: #102a43 !important;
+      font-size: 1.25rem !important;
+    }
+
+    .swal2-html-container {
+      margin: 0.5rem 0 0 !important;
+      font-size: 0.875rem !important;
+      color: #334e68 !important;
+    }
+
+    .swal2-confirm {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+      font-weight: 700 !important;
+      border-radius: 0.5rem !important;
+    }
+
+    .swal2-cancel {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+      font-weight: 700 !important;
+      border-radius: 0.5rem !important;
+    }
+
+    .swal2-success-ring {
+      border-color: #10b981 !important;
+    }
+
+    .swal2-success[role="img"]::before,
+    .swal2-success[role="img"]::after {
+      background-color: #10b981 !important;
+    }
+
+    /* ===== TOASTIFY CUSTOM ===== */
+    .toastify {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+      font-weight: 600 !important;
+      border-radius: 0.5rem !important;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .tracking-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-tab span {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+
+    <!-- ===== NAVIGATION ===== -->
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-14">
+
+          <!-- Brand -->
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-navy-900 flex items-center justify-center">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="nav-brand">SITTA</h1>
+              <p class="nav-subtitle">Universitas Terbuka</p>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="flex items-center gap-1.5">
+            <button
+              class="nav-tab"
+              :class="{ active: activeTab === 'stock' }"
+              @click="switchTab('stock')"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+              </svg>
+              <span>Stok Bahan Ajar</span>
+            </button>
+            <button
+              class="nav-tab"
+              :class="{ active: activeTab === 'tracking' }"
+              @click="switchTab('tracking')"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>
+              </svg>
+              <span>Tracking DO</span>
+            </button>
+          </div>
+
+          <!-- Stats -->
+          <div class="hidden md:flex items-center gap-2.5 text-xs">
+            <div class="stat-badge bg-emerald-50 text-emerald-700">
+              <span class="dot bg-emerald-500 animate-pulse"></span>
+              {{ totalStock }} Stok
+            </div>
+            <div v-if="lowStockCount > 0" class="stat-badge bg-amber-50 text-amber-700">
+              <span class="dot bg-amber-500"></span>
+              {{ lowStockCount }} Menipis
+            </div>
+            <div class="stat-badge bg-navy-50 text-navy-700">
+              {{ activeDOCount }} DO
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </nav>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 relative z-10">
+
+      <!-- Loading -->
+      <div v-if="isLoading" class="loading-container">
+        <div class="loading-spinner"></div>
+        <p class="text-sm font-medium text-navy-500">Memuat data SITTA...</p>
+      </div>
+
+      <!-- Error -->
+      <div v-else-if="loadError" class="error-container">
+        <svg class="w-14 h-14 text-red-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+        <p class="text-base font-semibold text-red-600">Gagal Memuat Data</p>
+        <p class="text-sm text-navy-500">{{ loadError }}</p>
+        <button @click="retryLoad" class="retry-btn mt-1">Coba Lagi</button>
+      </div>
+
+      <!-- Stock View -->
+      <section v-show="activeTab === 'stock' && !isLoading && !loadError">
+        <div class="mb-5">
+          <h2 class="section-title">Stok Bahan Ajar</h2>
+          <p class="section-subtitle">Kelola inventaris bahan ajar Universitas Terbuka</p>
+        </div>
+        <ba-stock-table
+          :stock="stockData"
+          :upbjj-list="upbjjList"
+          :kategori-list="kategoriList"
+          @stock-deleted="onStockDeleted"
+        ></ba-stock-table>
+      </section>
+
+      <!-- Tracking View -->
+      <section v-show="activeTab === 'tracking' && !isLoading && !loadError">
+        <div class="mb-5">
+          <h2 class="section-title">Tracking Delivery Order</h2>
+          <p class="section-subtitle">Pantau pengiriman bahan ajar ke mahasiswa</p>
+        </div>
+        <do-tracking
+          :tracking="trackingData"
+          :paket-list="paketList"
+          :pengiriman-list="pengirimanList"
+        ></do-tracking>
+      </section>
+
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="border-t border-slate-200 bg-white relative z-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-navy-400">
+          <p>&copy; 2026 SITTA &mdash; Sistem Informasi Tiras dan Transaksi Bahan Ajar</p>
+          <p class="flex items-center gap-1.5">
+            <span>Universitas Terbuka</span>
+            <span class="w-1 h-1 bg-navy-300 rounded-full"></span>
+            <span class="font-mono">v1.0.0</span>
+          </p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Vue.js 2 -->
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.min.js"></script>
+
+  <!-- Embedded Data (file:// protocol fallback) -->
+  <script>
+    window.SITTA_DATA = {
+      "upbjjList": ["Jakarta", "Surabaya", "Makassar", "Padang", "Denpasar"],
+      "kategoriList": ["MK Wajib", "MK Pilihan", "Praktikum", "Problem-Based"],
+      "pengirimanList": [
+        {"kode": "REG", "nama": "Reguler (3-5 hari)"},
+        {"kode": "EXP", "nama": "Ekspres (1-2 hari)"}
+      ],
+      "paket": [
+        {"kode": "PAKET-UT-001", "nama": "PAKET IPS Dasar", "isi": ["EKMA4116", "EKMA4115"], "harga": 120000},
+        {"kode": "PAKET-UT-002", "nama": "PAKET IPA Dasar", "isi": ["BIOL4201", "FISIP4001"], "harga": 140000}
+      ],
+      "stok": [
+        {"kode": "EKMA4116", "judul": "Pengantar Manajemen", "kategori": "MK Wajib", "upbjj": "Jakarta", "lokasiRak": "R1-A3", "harga": 65000, "qty": 28, "safety": 20, "catatanHTML": "<em>Edisi 2024, cetak ulang</em>"},
+        {"kode": "EKMA4115", "judul": "Pengantar Akuntansi", "kategori": "MK Wajib", "upbjj": "Jakarta", "lokasiRak": "R1-A4", "harga": 60000, "qty": 7, "safety": 15, "catatanHTML": "<strong>Cover baru</strong>"},
+        {"kode": "BIOL4201", "judul": "Biologi Umum (Praktikum)", "kategori": "Praktikum", "upbjj": "Surabaya", "lokasiRak": "R3-B2", "harga": 80000, "qty": 12, "safety": 10, "catatanHTML": "Butuh <u>pendingin</u> untuk kit basah"},
+        {"kode": "FISIP4001", "judul": "Dasar-Dasar Sosiologi", "kategori": "MK Pilihan", "upbjj": "Makassar", "lokasiRak": "R2-C1", "harga": 55000, "qty": 2, "safety": 8, "catatanHTML": "Stok <i>menipis</i>, prioritaskan reorder"}
+      ],
+      "tracking": {
+        "DO2025-0001": {
+          "nim": "123456789", "nama": "Rina Wulandari", "status": "Dalam Perjalanan",
+          "ekspedisi": "JNE", "tanggalKirim": "2025-08-25", "paket": "PAKET-UT-001", "total": 120000,
+          "perjalanan": [{"waktu": "2025-08-25 10:12:20", "keterangan": "Penerimaan di Loket: TANGSEL"}]
+        },
+        "DO2025-0002": {
+          "nim": "987654321", "nama": "Ahmad Fauzi", "status": "Diterima",
+          "ekspedisi": "J&T", "tanggalKirim": "2025-08-20", "paket": "PAKET-UT-002", "total": 140000,
+          "perjalanan": [
+            {"waktu": "2025-08-20 08:00:00", "keterangan": "Penerimaan di Loket: JAKARTA"},
+            {"waktu": "2025-08-21 14:30:00", "keterangan": "Dalam perjalanan ke kota tujuan"},
+            {"waktu": "2025-08-23 09:15:00", "keterangan": "Paket diterima oleh penerima"}
+          ]
+        }
+      }
+    };
+  </script>
+
+  <!-- App Scripts -->
+  <script src="js/services/api.js"></script>
+  <script src="js/components/stock-table.js"></script>
+  <script src="js/components/do-tracking.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
